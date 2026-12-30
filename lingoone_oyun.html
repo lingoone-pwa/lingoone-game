@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0F172A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Lingoone: Kelime ve Bilgi</title>
+  <style>
+    :root {
+      --bg: #0F172A;
+      --card: #1E293B;
+      --card-light: #334155;
+      --cyan: #38BDF8;
+      --gold: #FACC15;
+      --green: #22C55E;
+      --red: #EF4444;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1E293B 0%, #0F172A 70%);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
+    }
+    .app {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid #334155;
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, var(--cyan), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .stats {
+      display: flex;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .pill {
+      background: var(--card);
+      border: 1px solid #334155;
+      padding: 5px 10px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .pill.streak { color: var(--gold); border-color: rgba(250, 204, 21, 0.4); }
+    .progress-wrap {
+      width: 100%;
+      height: 6px;
+      background: #1E293B;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--gold));
+      transition: width 0.3s ease;
+    }
+    .question-card {
+      background: var(--card);
+      border: 1px solid #334155;
+      border-radius: 18px;
+      padding: 18px 14px;
+      text-align: center;
+    }
+    .badges {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--cyan);
+    }
+    .badge.diff-kolay { background: rgba(34, 197, 94, 0.15); color: #4ADE80; }
+    .badge.diff-orta { background: rgba(250, 204, 21, 0.15); color: var(--gold); }
+    .badge.diff-zor { background: rgba(239, 68, 68, 0.15); color: #F87171; }
+    .clue {
+      font-size: 1.15rem;
+      line-height: 1.45;
+      font-weight: 600;
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .slots {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      min-height: 52px;
+      margin: 4px 0;
+    }
+    .slot {
+      width: 40px;
+      height: 46px;
+      border-radius: 12px;
+      background: #0F172A;
+      border: 2px solid #475569;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text);
+      transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .slot.filled { border-color: var(--cyan); background: rgba(56, 189, 248, 0.12); }
+    .slot.correct { border-color: var(--green); background: rgba(34, 197, 94, 0.2); color: #86EFAC; }
+    .slot.wrong { border-color: var(--red); background: rgba(239, 68, 68, 0.2); }
+    .pool {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .letter-btn {
+      min-width: 44px;
+      height: 48px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 12px;
+      background: var(--card-light);
+      color: var(--text);
+      font-size: 1.15rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #0F172A;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    .letter-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #0F172A; }
+    .letter-btn.used { opacity: 0.22; pointer-events: none; }
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .action-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #0F172A;
+      background: var(--cyan);
+    }
+    .action-btn.joker { background: var(--gold); }
+    .action-btn.clear { background: #475569; color: var(--text); }
+    .status {
+      text-align: center;
+      font-size: 0.95rem;
+      font-weight: 700;
+      min-height: 22px;
+      color: var(--muted);
+    }
+    .status.ok { color: #4ADE80; }
+    .status.err { color: #F87171; }
+    .overlay {
+      text-align: center;
+      padding: 24px 12px;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .overlay h2 { margin: 0; font-size: 1.6rem; color: var(--gold); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">LINGOONE</div>
+      <div class="stats">
+        <div class="pill" id="scorePill">0 Puan</div>
+        <div class="pill streak" id="streakPill">x1 Seri</div>
+      </div>
+    </div>
+
+    <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+    <div id="gameArea">
+      <div class="question-card">
+        <div class="badges">
+          <span class="badge" id="catBadge">Kategori</span>
+          <span class="badge" id="diffBadge">Kolay</span>
+          <span class="badge" id="countBadge">1/60</span>
+        </div>
+        <div class="clue" id="clueText">Yükleniyor...</div>
+      </div>
+
+      <div class="slots" id="slots"></div>
+      <div class="status" id="statusMsg">Harflere dokunarak kelimeyi kur</div>
+      <div class="pool" id="pool"></div>
+
+      <div class="actions">
+        <button class="action-btn clear" onclick="clearSelection()">Temizle</button>
+        <button class="action-btn joker" onclick="useJoker()">Joker (<span id="jokerCount">3</span>)</button>
+        <button class="action-btn" onclick="skipQuestion()">Pas</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="endScreen">
+      <h2>Tebrikler!</h2>
+      <div id="finalSummary" style="font-size:1.1rem; line-height:1.6;"></div>
+      <button class="action-btn" style="padding:14px; font-size:1rem;" onclick="restartGame()">Tekrar Oyna</button>
+    </div>
+  </div>
+
+  <script>
+    const QUESTIONS = [{"id": 1, "kategori": "Coğrafya", "ipucu": "Türkiye'nin en büyük gölü", "cevap": "VAN", "zorluk": "kolay"}, {"id": 2, "kategori": "Tarih", "ipucu": "Anadolu'da kurulan ilk Türk beyliklerinden biri", "cevap": "SALTUK", "zorluk": "orta"}, {"id": 3, "kategori": "Doğa", "ipucu": "Arıların bal yaptığı altıgen gözlü yapı", "cevap": "PETEK", "zorluk": "kolay"}, {"id": 4, "kategori": "Günlük", "ipucu": "Sabah kahvaltısında sıkça tüketilen süt ürünü", "cevap": "PEYNİR", "zorluk": "kolay"}, {"id": 5, "kategori": "Bilim", "ipucu": "Maddenin küçük yapı taşı", "cevap": "ATOM", "zorluk": "kolay"}, {"id": 6, "kategori": "Edebiyat", "ipucu": "Kısa, ders verici halk sözü", "cevap": "ATASÖZÜ", "zorluk": "orta"}, {"id": 7, "kategori": "Coğrafya", "ipucu": "Dünyanın en uzun nehirlerinden biri", "cevap": "NİL", "zorluk": "kolay"}, {"id": 8, "kategori": "Mutfak", "ipucu": "Cevizle yapılan, şerbetli Türk tatlısı", "cevap": "BAKLAVA", "zorluk": "kolay"}, {"id": 9, "kategori": "Doğa", "ipucu": "Gece avlanan, ses yankısıyla yön bulan memeli", "cevap": "YARASA", "zorluk": "kolay"}, {"id": 10, "kategori": "Teknoloji", "ipucu": "Telefonun ekranını çizilmelere karşı koruyan saydam yüzey", "cevap": "CAM", "zorluk": "kolay"}, {"id": 11, "kategori": "Tarih", "ipucu": "Yazıyı icat eden antik uygarlık", "cevap": "SÜMER", "zorluk": "orta"}, {"id": 12, "kategori": "Spor", "ipucu": "Sahada on bir kişiyle oynanan takım oyunu", "cevap": "FUTBOL", "zorluk": "kolay"}, {"id": 13, "kategori": "Coğrafya", "ipucu": "İki kıtayı birbirine bağlayan su geçidi", "cevap": "BOĞAZ", "zorluk": "kolay"}, {"id": 14, "kategori": "Deyim", "ipucu": "Çok şaşırmak anlamında kullanılan kısa ifade", "cevap": "DONMAK", "zorluk": "orta"}, {"id": 15, "kategori": "Doğa", "ipucu": "Mevsimler değiştikçe yaprak döken odunsu bitki", "cevap": "AĞAÇ", "zorluk": "kolay"}, {"id": 16, "kategori": "Bilim", "ipucu": "Güneş sisteminde halkalarıyla bilinen gezegen", "cevap": "SATÜRN", "zorluk": "orta"}, {"id": 17, "kategori": "Kültür", "ipucu": "Misafire ikram edilen köpüklü sıcak içecek", "cevap": "KAHVE", "zorluk": "kolay"}, {"id": 18, "kategori": "Coğrafya", "ipucu": "Rüzgârla taşınan kum tepelerinin oluşturduğu alan", "cevap": "ÇÖL", "zorluk": "kolay"}, {"id": 19, "kategori": "Matematik", "ipucu": "Üç köşeyi birleştiren kapalı şekil", "cevap": "ÜÇGEN", "zorluk": "kolay"}, {"id": 20, "kategori": "Tarih", "ipucu": "Taşa oyulmuş eski yazı veya anıt", "cevap": "KİTABE", "zorluk": "orta"}, {"id": 21, "kategori": "Doğa", "ipucu": "Derin denizlerde yaşayan, ışıklı türleri olan canlı", "cevap": "DENİZANASI", "zorluk": "zor"}, {"id": 22, "kategori": "Günlük", "ipucu": "Yolculukta resmi kimlik yerine geçen belge", "cevap": "PASAPORT", "zorluk": "kolay"}, {"id": 23, "kategori": "Sanat", "ipucu": "Renklerin tuval üzerine aktarılması", "cevap": "RESİM", "zorluk": "kolay"}, {"id": 24, "kategori": "Coğrafya", "ipucu": "Dağlar arasında uzanan alçak ve verimli yeryüzü şekli", "cevap": "VADİ", "zorluk": "zor"}, {"id": 25, "kategori": "Teknoloji", "ipucu": "Kablosuz kısa menzilli veri bağlantısı", "cevap": "BLUETOOTH", "zorluk": "kolay"}, {"id": 26, "kategori": "Mutfak", "ipucu": "Zeytinyağlı yemeklerde başrol oynayan meyve", "cevap": "ZEYTİN", "zorluk": "kolay"}, {"id": 27, "kategori": "Dil", "ipucu": "Bir sözcüğün temel, değişmeyen bölümü", "cevap": "KÖK", "zorluk": "orta"}, {"id": 28, "kategori": "Doğa", "ipucu": "Yüksek dağ zirvelerinde yıl boyu kalan donmuş su", "cevap": "BUZUL", "zorluk": "orta"}, {"id": 29, "kategori": "Ekonomi", "ipucu": "Bir malın üretilip satılmasına kadar geçen süreç", "cevap": "TİCARET", "zorluk": "orta"}, {"id": 30, "kategori": "Oyun", "ipucu": "Üst üste doğru cevapla açılan puan katsayısı", "cevap": "ÇARPAN", "zorluk": "orta"}, {"id": 31, "kategori": "Coğrafya", "ipucu": "Dünyanın en yüksek dağı", "cevap": "EVEREST", "zorluk": "kolay"}, {"id": 32, "kategori": "Tarih", "ipucu": "Osmanlı Devleti'nin ilk başkenti", "cevap": "BURSA", "zorluk": "orta"}, {"id": 33, "kategori": "Doğa", "ipucu": "Kış uykusuna yatan iri orman memelisi", "cevap": "AYI", "zorluk": "kolay"}, {"id": 34, "kategori": "Mutfak", "ipucu": "Kıyma ve baharatla şişte pişirilen et yemeği", "cevap": "KEBAP", "zorluk": "kolay"}, {"id": 35, "kategori": "Bilim", "ipucu": "Dünya'nın tek doğal uydusu", "cevap": "AY", "zorluk": "kolay"}, {"id": 36, "kategori": "Edebiyat", "ipucu": "Uzun soluklu, olay örgüsü geniş düz yazı türü", "cevap": "ROMAN", "zorluk": "kolay"}, {"id": 37, "kategori": "Teknoloji", "ipucu": "Bilgisayarların geçici çalışma belleği", "cevap": "RAM", "zorluk": "orta"}, {"id": 38, "kategori": "Spor", "ipucu": "Pota ve turuncu topla oynanan salon sporu", "cevap": "BASKETBOL", "zorluk": "kolay"}, {"id": 39, "kategori": "Kültür", "ipucu": "Geleneksel olarak gölge oyunu kahramanı", "cevap": "KARAGÖZ", "zorluk": "orta"}, {"id": 40, "kategori": "Coğrafya", "ipucu": "Üç tarafı denizlerle çevrili kara parçası", "cevap": "YARIMADA", "zorluk": "orta"}, {"id": 41, "kategori": "Tarih", "ipucu": "İstanbul'un fethinden sonra başlayan çağ", "cevap": "YENİÇAĞ", "zorluk": "zor"}, {"id": 42, "kategori": "Doğa", "ipucu": "Çiçeklerden nektar toplayan renkli böcek", "cevap": "KELEBEK", "zorluk": "kolay"}, {"id": 43, "kategori": "Mutfak", "ipucu": "İtalyan mutfağından dünyaya yayılan hamur işi", "cevap": "PİZZA", "zorluk": "kolay"}, {"id": 44, "kategori": "Bilim", "ipucu": "Kuvveti ölçmeye yarayan alet", "cevap": "DİNAMOMETRE", "zorluk": "zor"}, {"id": 45, "kategori": "Sanat", "ipucu": "Taş veya mermerden yapılan üç boyutlu eser", "cevap": "HEYKEL", "zorluk": "kolay"}, {"id": 46, "kategori": "Günlük", "ipucu": "Yağmurda ıslanmamak için kullanılan katlanır eşya", "cevap": "ŞEMSİYE", "zorluk": "kolay"}, {"id": 47, "kategori": "Dil", "ipucu": "Anlamları birbirinin karşıtı olan sözcükler", "cevap": "ZIT", "zorluk": "kolay"}, {"id": 48, "kategori": "Ekonomi", "ipucu": "Fiyatların genel düzeyindeki sürekli artış", "cevap": "ENFLASYON", "zorluk": "zor"}, {"id": 49, "kategori": "Coğrafya", "ipucu": "Türkiye'nin en uzun nehri", "cevap": "KIZILIRMAK", "zorluk": "orta"}, {"id": 50, "kategori": "Doğa", "ipucu": "Geceleri gökyüzünde parlayan gök cismi", "cevap": "YILDIZ", "zorluk": "kolay"}, {"id": 51, "kategori": "Tarih", "ipucu": "Mısır firavunları için yapılan dev taş mezar", "cevap": "PİRAMİT", "zorluk": "kolay"}, {"id": 52, "kategori": "Teknoloji", "ipucu": "İnternet sitelerine girmeyi sağlayan program", "cevap": "TARAYICI", "zorluk": "orta"}, {"id": 53, "kategori": "Spor", "ipucu": "File üzerinden raketle oynanan bireysel/çiftli oyun", "cevap": "TENİS", "zorluk": "kolay"}, {"id": 54, "kategori": "Mutfak", "ipucu": "Sütün mayalanmasıyla elde edilen beyaz besin", "cevap": "YOĞURT", "zorluk": "kolay"}, {"id": 55, "kategori": "Bilim", "ipucu": "Sesin boşlukta değil madde içinde yayılması", "cevap": "DALGA", "zorluk": "orta"}, {"id": 56, "kategori": "Edebiyat", "ipucu": "Dizelerden oluşan, duygusal anlatımlı edebi tür", "cevap": "ŞİİR", "zorluk": "kolay"}, {"id": 57, "kategori": "Coğrafya", "ipucu": "Kuzey ve Güney kutbunda görülen ışık olayı", "cevap": "AURORA", "zorluk": "zor"}, {"id": 58, "kategori": "Sanat", "ipucu": "Notaların seslendirilmesiyle oluşan sanat dalı", "cevap": "MÜZİK", "zorluk": "kolay"}, {"id": 59, "kategori": "Günlük", "ipucu": "Kapıları açıp kilitlemek için kullanılan metal parça", "cevap": "ANAHTAR", "zorluk": "kolay"}, {"id": 60, "kategori": "Oyun", "ipucu": "Oyuncunun en yüksek başarısını gösteren sayı", "cevap": "REKOR", "zorluk": "kolay"}];
+    const TR_ALPHABET = "ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ";
+    let index = 0;
+    let score = 0;
+    let streak = 0;
+    let jokers = 3;
+    let selected = []; // array of pool indices
+    let poolLetters = [];
+    let currentAnswer = "";
+    let locked = false;
+
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function multiplier() {
+      if (streak >= 5) return 3;
+      if (streak >= 2) return 2;
+      return 1;
+    }
+
+    function updateHeader() {
+      document.getElementById("scorePill").textContent = `${score} Puan`;
+      document.getElementById("streakPill").textContent = `x${multiplier()} (${streak})`;
+      document.getElementById("jokerCount").textContent = jokers;
+      const pct = ((index) / QUESTIONS.length) * 100;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+    }
+
+    function loadQuestion() {
+      if (index >= QUESTIONS.length) {
+        document.getElementById("gameArea").classList.add("hidden");
+        const end = document.getElementById("endScreen");
+        end.style.display = "flex";
+        document.getElementById("progressBar").style.width = "100%";
+        document.getElementById("finalSummary").innerHTML =
+          `Toplam Puan: <b>${score}</b><br>Tamamlanan Soru: <b>${QUESTIONS.length}</b>`;
+        return;
+      }
+      locked = false;
+      selected = [];
+      const q = QUESTIONS[index];
+      currentAnswer = q.cevap.toLocaleUpperCase("tr-TR");
+
+      document.getElementById("catBadge").textContent = q.kategori;
+      const diffEl = document.getElementById("diffBadge");
+      diffEl.textContent = q.zorluk.toLocaleUpperCase("tr-TR");
+      diffEl.className = "badge diff-" + q.zorluk;
+      document.getElementById("countBadge").textContent = `${index + 1}/${QUESTIONS.length}`;
+      document.getElementById("clueText").textContent = q.ipucu;
+      setStatus("Harflere dokunarak kelimeyi kur", "");
+
+      // Build letter pool: answer letters + 3 random extra Turkish letters
+      poolLetters = currentAnswer.split("");
+      while (poolLetters.length < Math.min(currentAnswer.length + 3, 14)) {
+        const rnd = TR_ALPHABET[Math.floor(Math.random() * TR_ALPHABET.length)];
+        poolLetters.push(rnd);
+      }
+      shuffle(poolLetters);
+      render();
+      updateHeader();
+    }
+
+    function render() {
+      const slotsEl = document.getElementById("slots");
+      slotsEl.innerHTML = "";
+      for (let i = 0; i < currentAnswer.length; i++) {
+        const div = document.createElement("div");
+        div.className = "slot" + (selected[i] !== undefined ? " filled" : "");
+        div.textContent = selected[i] !== undefined ? poolLetters[selected[i]] : "";
+        div.onclick = () => {
+          if (locked || selected[i] === undefined) return;
+          selected.splice(i, 1);
+          render();
+        };
+        slotsEl.appendChild(div);
+      }
+
+      const poolEl = document.getElementById("pool");
+      poolEl.innerHTML = "";
+      poolLetters.forEach((ch, pIdx) => {
+        const btn = document.createElement("button");
+        btn.className = "letter-btn" + (selected.includes(pIdx) ? " used" : "");
+        btn.textContent = ch;
+        btn.onclick = () => pickLetter(pIdx);
+        poolEl.appendChild(btn);
+      });
+    }
+
+    function pickLetter(pIdx) {
+      if (locked || selected.includes(pIdx) || selected.length >= currentAnswer.length) return;
+      selected.push(pIdx);
+      render();
+      if (selected.length === currentAnswer.length) checkAnswer();
+    }
+
+    function checkAnswer() {
+      const guess = selected.map(i => poolLetters[i]).join("");
+      const slots = document.querySelectorAll(".slot");
+      if (guess === currentAnswer) {
+        locked = true;
+        streak += 1;
+        const gained = 10 * multiplier();
+        score += gained;
+        slots.forEach(s => s.classList.add("correct"));
+        setStatus(`Doğru! +${gained} Puan`, "ok");
+        updateHeader();
+        setTimeout(() => { index++; loadQuestion(); }, 900);
+      } else {
+        locked = true;
+        streak = 0;
+        slots.forEach(s => s.classList.add("wrong"));
+        setStatus("Yanlış deneme, tekrar dene!", "err");
+        updateHeader();
+        setTimeout(() => {
+          selected = [];
+          locked = false;
+          setStatus("Harflere dokunarak kelimeyi kur", "");
+          render();
+        }, 700);
+      }
+    }
+
+    function clearSelection() {
+      if (locked) return;
+      selected = [];
+      setStatus("Harflere dokunarak kelimeyi kur", "");
+      render();
+    }
+
+    function useJoker() {
+      if (locked || jokers <= 0) {
+        setStatus("Joker hakkın kalmadı!", "err");
+        return;
+      }
+      const nextPos = selected.length;
+      if (nextPos >= currentAnswer.length) return;
+      const neededChar = currentAnswer[nextPos];
+      const pIdx = poolLetters.findIndex((ch, i) => ch === neededChar && !selected.includes(i));
+      if (pIdx !== -1) {
+        jokers -= 1;
+        updateHeader();
+        pickLetter(pIdx);
+      }
+    }
+
+    function skipQuestion() {
+      if (locked) return;
+      streak = 0;
+      index += 1;
+      loadQuestion();
+    }
+
+    function setStatus(msg, cls) {
+      const el = document.getElementById("statusMsg");
+      el.textContent = msg;
+      el.className = "status " + (cls || "");
+    }
+
+    function restartGame() {
+      index = 0;
+      score = 0;
+      streak = 0;
+      jokers = 3;
+      document.getElementById("endScreen").style.display = "none";
+      document.getElementById("gameArea").classList.remove("hidden");
+      loadQuestion();
+    }
+
+    loadQuestion();
+  </script>
+</body>
+</html>
